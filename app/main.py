@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from starlette.staticfiles import StaticFiles
 from starlette.responses import FileResponse
+from app.apis import practice_apis
 
 app = FastAPI()
 
@@ -25,6 +26,7 @@ app.mount("/media", StaticFiles(directory=BASE_DIR / "media"), name="media")
 async def healthcheck():
     return {"status": "ok"}
 
+app.include_router(practice_apis.router)  # 👈 여기에 추가!
 
 @app.get("/", include_in_schema=False)
 async def index():
