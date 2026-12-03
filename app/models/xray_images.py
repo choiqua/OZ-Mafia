@@ -11,3 +11,24 @@
 
 # class XrayImage(Base, ...):
 #     __tablename__ = "xray_images"
+
+
+from sqlalchemy import String, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from app.core.db.databases import Base
+from app.core.db.models import UUIDMixin, TimestampMixin
+
+
+class XrayImage(Base, UUIDMixin, TimestampMixin):
+    __tablename__ = "xray_images"
+
+    patient_id: Mapped[str] = mapped_column(
+        String, ForeignKey("patients.id", ondelete="CASCADE"), nullable=False
+    )
+    image_url: Mapped[str] = mapped_column(String, nullable=False)
+
+    # Relationships
+    patient: Mapped["Patient"] = relationship("Patient", back_populates="xray_images")
+    ai_analysis_results: Mapped[list["AIAnalysisResult"]] = relationship(
+        "AIAnalysisResult", back_populates="xray_image"
+    )
