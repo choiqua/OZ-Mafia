@@ -11,3 +11,19 @@
 
 # class Patient(Base, ...):
 #     __tablename__ = "patients"
+# ===== [JYJ] patients 테이블 — 조연주 =====
+
+from sqlalchemy import String, SmallInteger
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.core.db.databases import Base
+from app.core.db.models import UUIDMixin, TimestampMixin
+
+
+class Patient(Base, UUIDMixin, TimestampMixin):
+    __tablename__ = "patients"
+
+    name: Mapped[str] = mapped_column(String(30), nullable=False)
+    age: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    gender: Mapped[str] = mapped_column(String(10), nullable=False)
+    phone: Mapped[str] = mapped_column(String(11), nullable=False)
