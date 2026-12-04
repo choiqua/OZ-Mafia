@@ -89,25 +89,23 @@ async def change_password(
 
 
 # ===== [LYJ] 내 정보 조회 + 회원 탈퇴 =====
+# ===== [LYJ] 내 정보 조회 + 회원 탈퇴 =====
 @router.get("/me", response_model=UserResponse, summary="내 정보 조회")
 async def get_me(me: User = Depends(get_current_user)):
     # TODO [LYJ] 로그인한 나(me)를 그대로 return 하면 끝!
-    #            response_model=UserResponse 가 비밀번호를 빼고 보여 준다
-    raise NotImplementedError("[LYJ] 내 정보 조회")
+    return me
 
 
-@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT, summary="회원 탈퇴")
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
 async def withdraw(
     response: Response,
     me: User = Depends(get_current_user),
     service: UserService = Depends(get_user_service),
 ):
     # TODO [LYJ]
-    # 1) await service.withdraw(me)
-    # 2) delete_refresh_cookie(response)   ← 탈퇴했으니 로그인 쿠키도 지우기
-    # 3) return None   (204는 body가 없다)
-    raise NotImplementedError("[LYJ] 회원 탈퇴")
-
+    await service.withdraw(me)
+    delete_refresh_cookie(response)
+    return None
 
 # ===== [LYJ] 끝 =====
 
