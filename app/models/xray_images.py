@@ -27,7 +27,8 @@ class XrayImage(Base):
         comment="X-ray 이미지를 업로드한 유저의 id",
     )
     image_url: Mapped[str] = mapped_column(String(2048), nullable=False, comment="이미지 url")
-    shooting_datetime: Mapped[datetime] = mapped_column(DateTime, nullable=False, comment="X-ray 촬영일시")
+    # [day05] 촬영일시를 모를 수도 있어 NULL 허용 (ERD는 NOT NULL)
+    shooting_datetime: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, comment="X-ray 촬영일시")
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.current_timestamp(), comment="X-ray 이미지 등록 일시"
     )

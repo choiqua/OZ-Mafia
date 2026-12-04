@@ -6,7 +6,7 @@ from sqlalchemy import Boolean, DateTime, Enum, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db.databases import Base
-from app.models.enums import Department, Gender, Role
+from app.core.enums import Department, Gender, UserRole
 
 if TYPE_CHECKING:
     from app.models.xray_images import XrayImage
@@ -16,9 +16,10 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    email: Mapped[str | None] = mapped_column(String(255), unique=True)
-    hashed_password: Mapped[str | None] = mapped_column(
-        String(255), comment="평문 저장 x -> 해시화된 비밀번호 저장"
+    # [day05] 로그인에 꼭 필요한 값이라 NOT NULL로 변경
+    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    hashed_password: Mapped[str] = mapped_column(
+        String(255), nullable=False, comment="평문 저장 x -> 해시화된 비밀번호 저장"
     )
     name: Mapped[str | None] = mapped_column(String(20))
     phone_number: Mapped[str | None] = mapped_column(String(20), unique=True, comment="유저 휴대폰 번호")
@@ -26,7 +27,14 @@ class User(Base):
     department: Mapped[Department] = mapped_column(
         Enum(Department, name="department"), nullable=False, comment="부서 선택"
     )
-    role: Mapped[Role] = mapped_column(Enum(Role, name="role"), nullable=False, comment="부여된 역할 권한")
+    # [day05] 가입 직후에는 자동으로 승인 대기(PENDING)
+    role: Mapped[UserRole] = mapped_column(
+        Enum(UserRole, name="role"),
+        nullable=False,
+        default=UserRole.PENDING,
+        server_default=UserRole.PENDING.name,
+        comment="부여된 역할 권한",
+    )
     is_active: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True, server_default="1", comment="계정 활성화 여부"
     )
