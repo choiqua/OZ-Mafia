@@ -7,8 +7,9 @@ from enum import StrEnum
 class Gender(StrEnum):
     """성별 (users, patients 공용)"""
 
-    M = "male"
-    F = "female"
+    # 요구사항 정의서가 "성별(M / F)"라서 API 값도 M / F (day4_example은 male/female)
+    M = "M"
+    F = "F"
 
 
 class UserRole(StrEnum):
