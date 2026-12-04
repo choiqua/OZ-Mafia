@@ -52,13 +52,29 @@ class SignupRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def check_password(cls, v: str) -> str:
-        # TODO [BSH] 8자 이상 + 대문자·소문자·숫자·특수문자 각 1개 이상
+        # [BSH] 8자 이상 + 대문자·소문자·숫자·특수문자 각 1개 이상 
+        if len(v) < 8:
+            raise ValueError("비밀번호는 8자 이상이어야 합니다.")
+        if not any(c.isupper() for c in v):
+            raise ValueError("비밀번호에 대문자가 1개 이상 필요합니다.")
+        if not any(c.islower() for c in v):
+            raise ValueError("비밀번호에 소문자가 1개 이상 필요합니다.")
+        if not any(c.isdigit() for c in v):
+            raise ValueError("비밀번호에 숫자가 1개 이상 필요합니다.")
+        if v.isalnum():
+            raise ValueError("비밀번호에 특수문자가 1개 이상 필요합니다.") 
         return v
 
     @field_validator("phone_number")
     @classmethod
     def check_phone_number(cls, v: str) -> str:
-        # TODO [BSH] 숫자만 10~11자리, "01"로 시작
+        # [BSH] 숫자만 10~11자리, "01"로 시작
+        if not v.isdigit():
+            raise ValueError("휴대폰 번호는 숫자만 입력해야 합니다.")
+        if not (10 <= len(v) <= 11):
+            raise ValueError("휴대폰 번호는 10~11자리여야 합니다.")
+        if not v.startswith("01"):
+            raise ValueError("휴대폰 번호는 01로 시작해야 합니다.")
         return v
 
     # ===== [BSH] 끝 =====

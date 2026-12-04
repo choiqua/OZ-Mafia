@@ -30,20 +30,28 @@ class UserService:
 
     # ===== [BSH] 회원가입 + 로그인 =====
     async def signup(self, data: SignupRequest) -> User:
-        # TODO [BSH]
-        # 1) 이메일 중복이면 409 "이미 가입된 이메일입니다."      (self.repo.get_by_email)
-        # 2) 휴대폰 중복이면 409 "이미 등록된 휴대폰 번호입니다." (self.repo.get_by_phone_number)
-        # 3) User(...) 만들기. 비밀번호는 hash_password(data.password) 로 바꿔서 hashed_password에
-        #    role은 넣지 않는다 → 모델 기본값 PENDING
-        # 4) return await self.repo.create(user)
-        raise NotImplementedError("[BSH] 회원가입")
+        if await self.repo.get_by_email(data.email):
+            raise HTTPException(status_code=409, detail="이미 가입된 이메일입니다.")
+
+        if await self.repo.get_by_phone_number(data.phone_number):
+            raise HTTPException(status_code=409, detail="이미 등록된 휴대폰 번호입니다.")
+
+        user = User(
+            email=data.email,
+            hashed_password=hash_password(data.password),
+            name=data.name,
+            department=data.department,
+            gender=data.gender,
+            phone_number=data.phone_number,
+        )
+        return await self.repo.create(user)
 
     async def login(self, data: LoginRequest) -> tuple[str, str]:
-        # TODO [BSH]
-        # 1) 이메일로 회원 찾기 → 없거나 verify_password(...)가 False면
-        #    401 "이메일 또는 비밀번호가 올바르지 않습니다."  (어느 쪽이 틀렸는지 말하지 않기)
-        # 2) return create_access_token(user.id), create_refresh_token(user.id)
-        raise NotImplementedError("[BSH] 로그인")
+        user = await self.repo.get_by_email(data.email)
+        if user is None or not verify_password(data.password, user.hashed_password):
+            raise HTTPException(status_code=401, detail="이메일 또는 비밀번호가 올바르지 않습니다.")
+
+        return create_access_token(user.id), create_refresh_token(user.id)
 
     # ===== [BSH] 끝 =====
 
