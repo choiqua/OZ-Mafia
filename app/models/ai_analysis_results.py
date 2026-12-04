@@ -1,24 +1,37 @@
-# ===== [BSH] ai_analysis_results 테이블 — 배성현 =====
-# ERD: https://dbdiagram.io/d/ai_health_assignment-69d5f55f808962968443c041
-# 작성법: docs/3일차_프로젝트_뜯어보기.md 4번 섹션 (Base, Mixin, Mapped, ForeignKey, relationship)
-# ⚠️ alembic 명령어(revision, upgrade)는 치지 않기. 마이그레이션은 조장이 한 번에 실행
+# ===== [BSH] ai_analysis_results 테이블 =====
+from datetime import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
-from sqlalchemy import String, ForeignKey, Numeric
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Numeric, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.core.db.databases import Base
-from app.core.db.models import UUIDMixin, TimestampMixin
+
+if TYPE_CHECKING:
+    from app.models.medical_records import MedicalRecord
 
 
-class AIAnalysisResult(Base, UUIDMixin, TimestampMixin):
+class AIAnalysisResult(Base):
     __tablename__ = "ai_analysis_results"
 
-    record_uuid: Mapped[str] = mapped_column(
-        ForeignKey("medical_records.uuid", ondelete="CASCADE"),
-        nullable=False,
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    record_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("medical_records.id", ondelete="CASCADE"), nullable=False, comment="진료 기록 id"
     )
-    is_pneumonia: Mapped[bool] = mapped_column(nullable=False)
-    confidence: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False)
-    heatmap_url: Mapped[str] = mapped_column(String(255), nullable=False)
-    ai_model: Mapped[str] = mapped_column(String(50), nullable=False)
-    record: Mapped["MedicalRecord"] = relationship(back_populates="ai_results")
+    is_pneumonia: Mapped[bool] = mapped_column(Boolean, nullable=False, comment="폐렴 진단 여부")
+    confidence: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False, comment="AI 예측 신뢰도")
+    heatmap_url: Mapped[str] = mapped_column(
+        String(255), nullable=False, comment="AI가 판별한 병변 표시 이미지 url"
+    )
+    ai_model: Mapped[str] = mapped_column(
+        String(50), nullable=False, comment="AI 예측에 사용된 모델명 혹은 모델파일"
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, server_default=func.current_timestamp(), comment="AI 폐렴 예측 결과 생성일시"
+    )
+    updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime, onupdate=func.current_timestamp(), comment="수정 일시"
+    )
+
+    record: Mapped["MedicalRecord"] = relationship(back_populates="ai_analysis_results")
