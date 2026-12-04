@@ -70,14 +70,18 @@ class UserService:
 
     # ===== [SJS] 내 정보 수정 =====
     async def update_me(self, user: User, data: UserUpdateRequest) -> User:
-        # TODO [SJS]
-        # 1) data.department 가 None이 아니면 → user.department = data.department
-        # 2) data.phone_number 가 None이 아니고 지금 번호와 다르면
-        #    → 다른 회원이 이미 쓰는 번호인지 self.repo.get_by_phone_number 로 확인
-        #    → 있으면 409 "이미 등록된 휴대폰 번호입니다."
-        #    → 없으면 user.phone_number = data.phone_number
-        # 3) return await self.repo.save(user)
-        raise NotImplementedError("[SJS] 내 정보 수정")
+        if data.department is not None:
+            user.department = data.department
+
+        if data.phone_number is not None and data.phone_number != user.phone_number:
+            if await self.repo.get_by_phone_number(data.phone_number) is not None:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="이미 등록된 휴대폰 번호입니다.",
+                )
+            user.phone_number = data.phone_number
+
+        return await self.repo.save(user)
 
     # ===== [SJS] 끝 =====
 
