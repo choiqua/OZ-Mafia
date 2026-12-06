@@ -43,17 +43,15 @@ def delete_refresh_cookie(response: Response) -> None:
 # ===== [BSH] 회원가입 + 로그인 =====
 @router.post("/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED, summary="회원가입")
 async def signup(data: SignupRequest, service: UserService = Depends(get_user_service)):
-    # TODO [BSH] service.signup(data) 결과를 return
-    raise NotImplementedError("[BSH] 회원가입")
+    # [BSH] service.signup(data) 결과를 return
+    return await service.signup(data)
 
 
 @router.post("/login", response_model=TokenResponse, summary="로그인")
 async def login(data: LoginRequest, response: Response, service: UserService = Depends(get_user_service)):
-    # TODO [BSH]
-    # 1) access_token, refresh_token = await service.login(data)
-    # 2) set_refresh_cookie(response, refresh_token)   ← refresh는 body가 아니라 쿠키로!
-    # 3) return {"access_token": access_token, "token_type": "bearer"}
-    raise NotImplementedError("[BSH] 로그인")
+    access_token, refresh_token = await service.login(data)
+    set_refresh_cookie(response, refresh_token)
+    return {"access_token": access_token, "token_type": "bearer"}
 
 
 # ===== [BSH] 끝 =====
