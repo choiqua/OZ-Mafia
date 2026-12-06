@@ -119,8 +119,6 @@ async def update_me(
     me: User = Depends(get_current_user),
     service: UserService = Depends(get_user_service),
 ):
-    # TODO [SJS] service.update_me(me, data) 결과를 return
-    raise NotImplementedError("[SJS] 내 정보 수정")
-
+    return await service.update_me(me, data)
 
 # ===== [SJS] 끝 =====
