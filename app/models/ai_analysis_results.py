@@ -3,7 +3,16 @@ from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Numeric, String, func
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Numeric,
+    String,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db.databases import Base
@@ -14,6 +23,10 @@ if TYPE_CHECKING:
 
 class AIAnalysisResult(Base):
     __tablename__ = "ai_analysis_results"
+    # [day05] 신뢰도는 0~100 사이만 DB가 받도록 검사
+    __table_args__ = (
+        CheckConstraint("confidence >= 0 AND confidence <= 100", name="ck_ai_analysis_results_confidence_range"),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     record_id: Mapped[int] = mapped_column(

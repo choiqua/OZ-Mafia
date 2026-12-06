@@ -6,11 +6,15 @@ from starlette.staticfiles import StaticFiles
 from starlette.responses import FileResponse
 
 from app.apis.practice_apis import router as practice_router
+from app.apis.users import router as users_router
+from app.apis.admin import router as admin_router
 
 app = FastAPI()
 
 # API 라우터는 맨 아래 catch_all("/{path:path}")보다 먼저 등록해야 함
 app.include_router(practice_router)
+app.include_router(users_router, prefix="/api/v1")
+app.include_router(admin_router, prefix="/api/v1")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
