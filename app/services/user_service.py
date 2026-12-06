@@ -95,21 +95,19 @@ class UserService:
 
     # ===== [LYJ] 회원 탈퇴 =====
     async def withdraw(self, user: User) -> None:
-        # TODO [LYJ] 한 줄이면 끝! self.repo 에 있는 삭제 함수를 부르기
-        raise NotImplementedError("[LYJ] 회원 탈퇴")
+        await self.repo.delete(user)
 
     # ===== [LYJ] 끝 =====
 
     # ===== [JYJ] 관리자: 회원 목록 + 권한 변경 =====
     async def get_users(self, search: str | None, department: Department | None) -> Sequence[User]:
-        # TODO [JYJ] self.repo.get_list(...) 결과를 그대로 return
-        raise NotImplementedError("[JYJ] 회원 목록")
+        return await self.repo.get_list(search, department)
 
     async def change_role(self, user_id: int, role: UserRole) -> User:
-        # TODO [JYJ]
-        # 1) self.repo.get_by_id(user_id) 로 회원 찾기 → 없으면 404 "회원을 찾을 수 없습니다."
-        # 2) user.role = role
-        # 3) return await self.repo.save(user)
-        raise NotImplementedError("[JYJ] 권한 변경")
+        user = await self.repo.get_by_id(user_id)
+        if user is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="회원을 찾을 수 없습니다.")
+        user.role = role
+        return await self.repo.save(user)
 
     # ===== [JYJ] 끝 =====

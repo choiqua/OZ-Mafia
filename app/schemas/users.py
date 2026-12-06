@@ -91,6 +91,12 @@ class UserUpdateRequest(BaseModel):
     department: Department | None = Field(default=None, examples=[Department.RESEARCH])
     phone_number: str | None = Field(default=None, examples=["01098765432"])
 
+    @field_validator("phone_number")
+    @classmethod
+    def check_phone_number(cls, v: str | None) -> str | None:
+        # 회원가입과 같은 규칙 재사용. 안 보낸 경우(None)는 검사하지 않음
+        return v if v is None else SignupRequest.check_phone_number(v)
+
 
 class PasswordChangeRequest(BaseModel):
     current_password: str = Field(examples=["Passw0rd!"])

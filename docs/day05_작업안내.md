@@ -30,9 +30,19 @@ git branch                          # * day05-이니셜 확인
 uv sync                             # 새 패키지(argon2, pyjwt) 설치
 ```
 
-`.env` 파일을 열어서 **맨 아래에 한 줄 추가** (값은 아무 긴 문자열이면 됨):
+`.env` 파일 만들기 + 비밀키 한 줄 추가 (`.env`는 Git에 없는 파일이라 각자 만들어야 해요)
+
+맥:
+```bash
+cp .env.example .env            # 이미 있으면 이 줄은 건너뛰기
+echo 'SECRET_KEY=oz-mafia-local-secret-key-0123456789abcdef' >> .env
 ```
-SECRET_KEY=oz-mafia-local-secret-key-0123456789abcdef
+
+윈도우 PowerShell (⚠️ `echo >>` 쓰지 말기! 파일 글자가 깨져요):
+```powershell
+Copy-Item .env.example .env     # 이미 있으면 이 줄은 건너뛰기
+Add-Content .env "SECRET_KEY=oz-mafia-local-secret-key-0123456789abcdef"
+Get-Content .env                # 마지막 줄에 SECRET_KEY 가 보이면 OK
 ```
 
 ```bash

@@ -87,20 +87,18 @@ async def change_password(
 
 
 # ===== [LYJ] 내 정보 조회 + 회원 탈퇴 =====
-# ===== [LYJ] 내 정보 조회 + 회원 탈퇴 =====
 @router.get("/me", response_model=UserResponse, summary="내 정보 조회")
 async def get_me(me: User = Depends(get_current_user)):
-    # TODO [LYJ] 로그인한 나(me)를 그대로 return 하면 끝!
+    # response_model=UserResponse 가 hashed_password 를 빼고 내보낸다
     return me
 
 
-@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT, summary="회원 탈퇴")
 async def withdraw(
     response: Response,
     me: User = Depends(get_current_user),
     service: UserService = Depends(get_user_service),
 ):
-    # TODO [LYJ]
     await service.withdraw(me)
     delete_refresh_cookie(response)
     return None

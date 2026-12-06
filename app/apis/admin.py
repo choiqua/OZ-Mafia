@@ -19,8 +19,7 @@ async def get_users(
     admin: User = Depends(get_current_admin),
     service: UserService = Depends(get_user_service),
 ):
-    # TODO [JYJ] service.get_users(search, department) 결과를 return
-    raise NotImplementedError("[JYJ] 회원 목록 조회")
+    return await service.get_users(search, department)
 
 
 @router.patch("/users/{user_id}/role", response_model=AdminUserResponse, summary="회원 권한 변경")
@@ -30,5 +29,4 @@ async def change_role(
     admin: User = Depends(get_current_admin),
     service: UserService = Depends(get_user_service),
 ):
-    # TODO [JYJ] service.change_role(user_id, data.role) 결과를 return
-    raise NotImplementedError("[JYJ] 권한 변경")
+    return await service.change_role(user_id, data.role)

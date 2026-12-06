@@ -1,7 +1,7 @@
 # ===== users 테이블 쿼리 (DB 읽기·쓰기만, 판단은 service에서) =====
 from collections.abc import Sequence
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import Department
@@ -44,12 +44,12 @@ class UserRepository:
 
     # ===== [JYJ] 관리자 회원 목록: 검색 + 부서 필터 =====
     async def get_list(self, search: str | None, department: Department | None) -> Sequence[User]:
-        # TODO [JYJ]
-        # 1) stmt = select(User).order_by(User.id)
-        # 2) search가 있으면: 이메일 "또는" 이름에 search 글자가 들어간 회원만
-        #    힌트: from sqlalchemy import or_ / User.email.contains(search)
-        # 3) department가 있으면: 그 부서인 회원만  (User.department == department)
-        # 4) result = await self.db.execute(stmt) → return result.scalars().all()
-        raise NotImplementedError("[JYJ] 회원 목록 조회 쿼리")
+        stmt = select(User).order_by(User.id)  # 가입 순
+        if search:  # 이메일 "또는" 이름에 검색어가 들어간 회원
+            stmt = stmt.where(or_(User.email.contains(search), User.name.contains(search)))
+        if department:  # 부서 필터 (검색어와 같이 오면 AND)
+            stmt = stmt.where(User.department == department)
+        result = await self.db.execute(stmt)
+        return result.scalars().all()
 
     # ===== [JYJ] 끝 =====
