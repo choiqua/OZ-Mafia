@@ -44,8 +44,8 @@ class MedicalRecordListItem(BaseModel):
     @field_validator("symptoms")
     @classmethod
     def shorten_symptoms(cls, v: str) -> str:
-        # TODO [SJS] 100자를 넘으면 앞 100자 + "..." 를 return, 아니면 그대로 return
-        #            힌트: len(v), v[:100]
+        if len(v) > 100:
+            return v[:100] + "..."
         return v
 
     # ===== [SJS] 끝 =====
