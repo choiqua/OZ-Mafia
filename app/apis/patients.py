@@ -56,18 +56,16 @@ async def get_patients(
 
 
 # ===== [LYJ] 환자 상세 =====
-@router.get("/{patient_id}", response_model=PatientDetailResponse, summary="환자 상세")
+@router.get("/{patient_id}", response_model=PatientResponse)
 async def get_patient(
     patient_id: int,
-    me: User = Depends(get_current_active_user),
-    service: PatientService = Depends(get_patient_service),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_approved_user),
 ):
-    # TODO [LYJ] service.get_detail(patient_id) 결과를 return
-    raise NotImplementedError("[LYJ] 환자 상세")
-
+    service = PatientService(db)
+    return await service.get_detail(patient_id)
 
 # ===== [LYJ] 끝 =====
-
 
 # ===== [SJS] 환자 정보 수정 =====
 @router.patch("/{patient_id}", response_model=PatientResponse, summary="환자 정보 수정 (Partial)")

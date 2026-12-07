@@ -43,13 +43,11 @@ class MedicalRecordService:
 
     # ===== [SJS] 끝 =====
 
-    # ===== [LYJ] 진료기록 상세 =====
+ # ===== [LYJ] 진료기록 상세 =====
     async def get_detail(self, record_id: int) -> MedicalRecord:
-        # TODO [LYJ]
-        # 1) record = await self.repo.get_by_id(record_id)
-        # 2) record 가 None 이면 404 "진료기록을 찾을 수 없습니다."
-        #    (모양은 patient_service.py 의 get_or_404 를 참고!)
-        # 3) return record
-        raise NotImplementedError("[LYJ] 진료기록 상세")
+        record = await self.repo.get_by_id(record_id)
+        if not record:
+            raise HTTPException(status_code=404, detail="진료기록을 찾을 수 없습니다.")
+        return record
 
-    # ===== [LYJ] 끝 =====
+# ===== [LYJ] 끝 =====

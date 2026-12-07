@@ -44,12 +44,11 @@ class PatientService:
 
     # ===== [JYJ] 끝 =====
 
-    # ===== [LYJ] 환자 상세 =====
-    async def get_detail(self, patient_id: int) -> Patient:
-        # TODO [LYJ] 한 줄이면 끝! 위에 있는 self.get_or_404(...) 결과를 return
-        raise NotImplementedError("[LYJ] 환자 상세")
+   # ===== [LYJ] 환자 상세 =====
+async def get_detail(self, patient_id: int) -> Patient:
+    return await self.get_or_404(patient_id)
 
-    # ===== [LYJ] 끝 =====
+# ===== [LYJ] 끝 =====
 
     # ===== [SJS] 환자 정보 수정 =====
     async def update(self, patient_id: int, data: PatientUpdateRequest) -> Patient:
