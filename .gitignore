@@ -21,3 +21,6 @@ envs/
 .env
 
 .DS_Store
+
+# 업로드된 X-ray 등 사용자 파일 (환자 이미지는 저장소에 올리지 않는다)
+media/
