@@ -29,10 +29,12 @@ async def create_medical_record(
     me: User = Depends(get_current_medical),
     service: MedicalRecordService = Depends(get_medical_record_service),
 ):
-    # TODO [BSH]
-    # 1) record = await service.create(patient_id, chart_number, symptoms, xray_image, uploader_id=me.id)
-    # 2) return MedicalRecordResponse.from_record(record)    ← X-ray 주소까지 담은 응답 모양으로 변환
-    raise NotImplementedError("[BSH] 진료기록 등록")
+        # 1) 서비스 호출: 환자/차트번호 확인, 파일 저장, DB 저장
+    record = await service.create(
+        patient_id, chart_number, symptoms, xray_image, uploader_id=me.id
+    )
+    # 2) X-ray 주소까지 담은 응답 모양으로 변환
+    return MedicalRecordResponse.from_record(record)
 
 
 # ===== [BSH] 끝 =====
