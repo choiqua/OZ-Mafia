@@ -117,10 +117,20 @@
 ### 3.3 환자 상세 (REQ-PTNT-003)
 `GET /api/v1/patients/{patient_id}`
 
+**Path Parameters**
+- `patient_id` | int | 환자 고유 ID | `1`
+
 **Response `200 OK`**
 ```json
-{ "id": 1, "name": "김환자", "age": 45, "gender": "M", "phone_number": "01012345678" }
-```
+{
+  "id": 1,
+  "name": "김환자",
+  "age": 45,
+  "gender": "M",
+  "phone_number": "01012345678",
+  "created_at": "2026-12-07T14:40:00",
+  "updated_at": null
+}
 **Errors**: `401`, `403`, `404`
 
 ### 3.4 환자 정보 수정 (REQ-PTNT-004)
