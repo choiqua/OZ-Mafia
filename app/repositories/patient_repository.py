@@ -37,14 +37,16 @@ class PatientRepository:
 
     # ===== [JYJ] 환자 목록: 이름 검색 + 성별·나이 필터 =====
     async def get_list(self, query: PatientListQuery) -> Sequence[Patient]:
-        # TODO [JYJ]
-        # 1) stmt = select(Patient).order_by(Patient.id.desc())        ← 최근 등록 순
-        # 2) query.name 이 있으면     → Patient.name.contains(query.name) 인 환자만
-        # 3) query.gender 가 있으면   → Patient.gender == query.gender
-        # 4) query.min_age 가 있으면  → Patient.age >= query.min_age
-        # 5) query.max_age 가 있으면  → Patient.age <= query.max_age
-        #    조건 추가는 전부 stmt = stmt.where(...) 모양
-        # 6) result = await self.db.execute(stmt) → return result.scalars().all()
-        raise NotImplementedError("[JYJ] 환자 목록 쿼리")
+        stmt = select(Patient).order_by(Patient.id.desc())  # 최근 등록 순
+        if query.name:  # 이름 검색 (포함)
+            stmt = stmt.where(Patient.name.contains(query.name))
+        if query.gender:  # 성별 필터
+            stmt = stmt.where(Patient.gender == query.gender)
+        if query.min_age is not None:  # 나이 범위 (0살도 유효한 값이라 is not None 으로 확인)
+            stmt = stmt.where(Patient.age >= query.min_age)
+        if query.max_age is not None:
+            stmt = stmt.where(Patient.age <= query.max_age)
+        result = await self.db.execute(stmt)
+        return result.scalars().all()
 
     # ===== [JYJ] 끝 =====

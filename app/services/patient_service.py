@@ -39,8 +39,7 @@ class PatientService:
 
     # ===== [JYJ] 환자 목록 =====
     async def get_list(self, query: PatientListQuery) -> Sequence[Patient]:
-        # TODO [JYJ] self.repo.get_list(query) 결과를 그대로 return
-        raise NotImplementedError("[JYJ] 환자 목록")
+        return await self.repo.get_list(query)
 
     # ===== [JYJ] 끝 =====
 
