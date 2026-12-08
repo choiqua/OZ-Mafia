@@ -58,16 +58,13 @@ async def get_patient_medical_records(
 
 
 # ===== [LYJ] 진료기록 상세 =====
-@router.get("/medical-records/{record_id}", response_model=MedicalRecordResponse, summary="진료기록 상세")
+@router.get("/medical-records/{record_id}", response_model=MedicalRecordResponse)
 async def get_medical_record(
     record_id: int,
     me: User = Depends(get_current_active_user),
     service: MedicalRecordService = Depends(get_medical_record_service),
 ):
-    # TODO [LYJ]
-    # 1) record = await service.get_detail(record_id)
-    # 2) return MedicalRecordResponse.from_record(record)
-    raise NotImplementedError("[LYJ] 진료기록 상세")
-
+    record = await service.get_detail(record_id)
+    return MedicalRecordResponse.from_record(record)
 
 # ===== [LYJ] 끝 =====
