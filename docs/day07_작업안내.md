@@ -6,16 +6,15 @@
 
 ## 0. 오늘 내 할 일 (먼저 확인!)
 
-오늘 출석: JJY, BSH, SJS (LYJ 면접, JYJ 결석)
+오늘 참여: JJY, BSH, SJS, LYJ (JYJ는 이번 과제부터 분배 제외)
 
 | 담당 | 브랜치 | 고칠 곳 (`TODO [이니셜]` 검색) | 할 일 | 상태 |
 |---|---|---|---|---|
 | 배성현 BSH | `day07-BSH` | `repositories/ai_analysis_repository.py`, `services/ai_analysis_service.py`, `apis/medical_records.py` | **예측 실행** `POST /medical-records/{record_id}/predict` + 설계서 3.1 명세 | ⬜ |
 | 서준식 SJS | `day07-SJS` | `repositories/ai_analysis_repository.py`, `services/ai_analysis_service.py`, `apis/medical_records.py` | **예측 결과 목록** `GET /medical-records/{record_id}/analyses` + 설계서 3.2 명세 | ⬜ |
-| 서준식 SJS (LYJ 몫) | `day07-SJS` | `schemas/ai_analysis_results.py` | 응답 스키마의 `heatmap_url` 정리 (`""` → `null`) | ⬜ |
 | 정재영 JJY | `day07` (뼈대 직접) | `worker/model.py`, `pyproject.toml`, 공통 뼈대 | 모델 파일 복사, 모델을 메모리에 올리고 예측하는 코드, torch 설치, 설계서 공통 부분 | ✅ |
-| 이예지 LYJ | 결석 (면접) → SJS·JJY | | 응답 스키마는 SJS, 나머지는 조장 대신 작성 | 조장 대신 |
-| 조연주 JYJ | 결석 → JJY | `docs/6일차_폐렴예측_API_설계.md` | 모델 평가 기준(NFR-PRED-001) 정리 + 응답 시간 측정 | 조장 대신 |
+| 이예지 LYJ | `day07-LYJ` | `schemas/ai_analysis_results.py`, `docs/6일차_폐렴예측_API_설계.md` 5장 | 응답 스키마 `heatmap_url` 정리 (`""` → `null`) + 통합 후 응답 시간 측정 | ⬜ |
+| 조연주 JYJ | 분배 제외 → JJY | `docs/6일차_폐렴예측_API_설계.md` | 모델 평가 기준(NFR-PRED-001) 정리 | 조장 대신 ✅ |
 
 > 다 끝나면 상태 칸만 ✅로 바꾸고 할 일 내용은 그대로 둬요 (나중에 "내 분량이 뭐였지?" 할 때 여기 보기)
 > VS Code `Cmd + Shift + F` (윈도우 `Ctrl + Shift + F`) → `TODO [내이니셜]` 검색
@@ -129,24 +128,39 @@ GitHub → Compare & pull request → base **`day07`** 확인 → PR 양식의 *
 
 🔍 생각해 볼 것: 2번(이미 있는지 확인)을 3·4번보다 먼저 하는 이유는? X-ray 파일이 지워진 뒤에도 예전 결과는 보여줄 수 있을까요?
 
-### 🟡 SJS 서준식 · 예측 결과 목록 (GET analyses) + 응답 스키마
+### 🟡 SJS 서준식 · 예측 결과 목록 (GET analyses)
 6일차 "진료기록 목록"과 **거의 같은 모양**이에요 👍
 
 - `repositories/ai_analysis_repository.py` → `list_by_record` (최신순)
 - `services/ai_analysis_service.py` → `list_by_record` (진료기록 없으면 404 → 목록 return)
 - `apis/medical_records.py` → `get_record_analyses`
-- `schemas/ai_analysis_results.py` → `empty_heatmap_to_none` (예지님 몫): `""`이 오면 `None`으로 바꾸기. 어제 만든 `shorten_symptoms`와 같은 방식이에요
 - 설계서 → `3.2 예측 결과 목록`의 `TODO [SJS]` 주석 자리 채우기
 
 확인할 것:
 - 예측하기 전 → `[]` (빈 목록)
-- 성현님 예측이 합쳐진 뒤 → 결과 1개, `heatmap_url`이 `null`
+- 성현님 예측이 합쳐진 뒤 → 결과 1개 (`heatmap_url`이 `null`인 건 예지님 몫이 합쳐진 뒤)
+- ⚠️ `schemas/ai_analysis_results.py`는 예지님 담당이라 건드리지 않기
 - 없는 진료기록(999) → **404**
 
-### 🟠 JJY 정재영 · 모델 + 공통 뼈대 (+ LYJ·JYJ 몫)
+### 🟢 LYJ 이예지 · 응답 스키마 정리 + 응답 시간 측정
+결과가 화면에 바로 보이는 일이에요 ✨
+
+1. `schemas/ai_analysis_results.py` → `empty_heatmap_to_none`
+   - `""`(빈 글자)이 오면 `None`, 아니면 그대로 return
+   - 6일차 준식님이 만든 `schemas/medical_records.py`의 `shorten_symptoms`와 **같은 모양**이라 그거 보고 따라 하면 돼요
+   - 이번엔 함수 하나라 **스키마 파일만** 고치면 끝!
+2. 설계서 5장 응답 시간 표 (성현님·준식님 PR이 `day07`에 합쳐진 뒤, 조장이 알려주면)
+   - `day07`을 pull 받고 Swagger에서 ① 첫 예측 ② 같은 기록 다시 예측 ③ 결과 목록을 눌러 `Request duration` 숫자를 표에 적기
+   - 캡처 3장을 PR에 붙이기
+
+확인할 것:
+- 성현님 예측이 합쳐진 뒤 예측 결과의 `heatmap_url`이 `""`가 아니라 **`null`**로 나오면 성공
+- 응답 시간이 전부 **3000 ms 미만**인지
+
+### 🟠 JJY 정재영 · 모델 + 공통 뼈대 (+ JYJ 몫)
 - `worker/models/pneumonia_model.pth` (가중치 파일), `worker/model.py` (`SimpleCNN` 구조, 서버 켤 때 한 번 올리기, 이미지 → 결과)
 - `pyproject.toml`에 torch, torchvision, pillow 추가 (CPU 전용 버전), `main.py`에서 서버 시작 시 모델 올리기
-- 설계서 공통 부분 (결정사항, 에러 표) + 모델 평가 기준(NFR-PRED-001, 연주님 몫) + 응답 시간 측정 결과
+- 설계서 공통 부분 (결정사항, 에러 표) + 모델 평가 기준(NFR-PRED-001, 연주님 몫)
 
 ---
 

@@ -18,13 +18,13 @@ class AIAnalysisResponse(BaseModel):
     ai_model: str
     created_at: datetime
 
-    # ===== [SJS] (LYJ 몫) 빈 히트맵 주소 → null =====
+    # ===== [LYJ] 빈 히트맵 주소 → null =====
     # DB 칸이 비우기 금지(NOT NULL)라 히트맵이 없으면 "" 로 저장한다. 응답에서는 "없음"을 null 로 보여 준다.
-    # 어제 만든 shorten_symptoms 와 같은 방식 (field_validator)
+    # schemas/medical_records.py 의 shorten_symptoms 와 같은 방식 (field_validator)
     @field_validator("heatmap_url")
     @classmethod
     def empty_heatmap_to_none(cls, v: str | None) -> str | None:
-        # TODO [SJS] v 가 "" 이면 None 을 return, 아니면 v 를 그대로 return
+        # TODO [LYJ] v 가 "" 이면 None 을 return, 아니면 v 를 그대로 return
         return v
 
-    # ===== [SJS] 끝 =====
+    # ===== [LYJ] 끝 =====
