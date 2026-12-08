@@ -36,10 +36,8 @@ class MedicalRecordService:
 
     # ===== [SJS] 환자별 진료기록 목록 =====
     async def list_by_patient(self, patient_id: int) -> Sequence[MedicalRecord]:
-        # TODO [SJS]
-        # 1) await self.patient_service.get_or_404(patient_id)   ← 없는 환자면 404 (빈 목록이 아니라!)
-        # 2) return await self.repo.list_by_patient(patient_id)
-        raise NotImplementedError("[SJS] 진료기록 목록")
+        await self.patient_service.get_or_404(patient_id)
+        return await self.repo.list_by_patient(patient_id)
 
     # ===== [SJS] 끝 =====
 

@@ -49,9 +49,7 @@ async def get_patient_medical_records(
     me: User = Depends(get_current_active_user),
     service: MedicalRecordService = Depends(get_medical_record_service),
 ):
-    # TODO [SJS] service.list_by_patient(patient_id) 결과를 return
-    #            (증상 100자 자르기는 schemas/medical_records.py 의 [SJS] 블록에서!)
-    raise NotImplementedError("[SJS] 진료기록 목록")
+    return await service.list_by_patient(patient_id)
 
 
 # ===== [SJS] 끝 =====

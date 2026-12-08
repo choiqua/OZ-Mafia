@@ -76,8 +76,7 @@ async def update_patient(
     me: User = Depends(get_current_active_user),
     service: PatientService = Depends(get_patient_service),
 ):
-    # TODO [SJS] service.update(patient_id, data) 결과를 return
-    raise NotImplementedError("[SJS] 환자 정보 수정")
+    return await service.update(patient_id, data)
 
 
 # ===== [SJS] 끝 =====

@@ -52,11 +52,11 @@ class PatientService:
 
     # ===== [SJS] 환자 정보 수정 =====
     async def update(self, patient_id: int, data: PatientUpdateRequest) -> Patient:
-        # TODO [SJS] 지난번 "내 정보 수정"과 같은 모양!
-        # 1) patient = await self.get_or_404(patient_id)
-        # 2) data.name 이 None 이 아니면         → patient.name = data.name
-        # 3) data.phone_number 가 None 이 아니면 → patient.phone_number = data.phone_number
-        # 4) return await self.repo.save(patient)
-        raise NotImplementedError("[SJS] 환자 정보 수정")
+        patient = await self.get_or_404(patient_id)
+        if data.name is not None:
+            patient.name = data.name
+        if data.phone_number is not None:
+            patient.phone_number = data.phone_number
+        return await self.repo.save(patient)
 
     # ===== [SJS] 끝 =====
