@@ -55,8 +55,7 @@ class AIAnalysisService:
 
     # ===== [SJS] 예측 결과 목록 (REQ-PRED-002) =====
     async def list_by_record(self, record_id: int) -> Sequence[AIAnalysisResult]:
-        # TODO [SJS] 1) await self.get_record_or_404(record_id)   → 없는 진료기록이면 404 (빈 목록 아님!)
-        #            2) self.repo.list_by_record(record_id) 결과를 return
-        raise NotImplementedError("[SJS] 예측 결과 목록")
+        await self.get_record_or_404(record_id)  # 없는 진료기록이면 404 (빈 목록 아님!)
+        return await self.repo.list_by_record(record_id)
 
     # ===== [SJS] 끝 =====

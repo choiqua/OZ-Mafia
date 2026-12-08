@@ -79,12 +79,40 @@
 ### 3.2 예측 결과 목록 (REQ-PRED-002) · SJS
 `GET /api/v1/medical-records/{record_id}/analyses`
 
-<!-- TODO [SJS] 6일차 설계서 4.2 (진료기록 목록) 처럼 채우기
-  - Path Parameters 표
-  - 정렬 순서
-  - Response 200 예시 JSON (배열, 결과가 없을 때 [] 도 한 줄로)
-  - Errors
--->
+#### Path Parameters
+| 이름 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| `record_id` | `int` | O | 조회할 진료기록 ID |
+
+#### 정렬 순서
+- 최신순 (`id` 내림차순, `ORDER BY id DESC`)
+
+#### Response 200 예시 JSON
+결과가 있을 때:
+```json
+[
+  {
+    "id": 1,
+    "record_id": 1,
+    "is_pneumonia": true,
+    "confidence": 77.09,
+    "heatmap_url": null,
+    "ai_model": "SimpleCNN-Pneumonia-v1",
+    "created_at": "2026-12-08T16:00:00"
+  }
+]
+```
+
+결과가 없을 때:
+```json
+[]
+```
+
+#### Errors
+| 상태 코드 | 설명 |
+|---|---|
+| 401 | 로그인이 필요하거나 유효하지 않은 토큰인 경우 |
+| 404 | 해당 record_id 의 진료기록이 존재하지 않는 경우 |
 
 ---
 

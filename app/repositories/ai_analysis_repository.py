@@ -28,9 +28,8 @@ class AIAnalysisRepository:
 
     # ===== [SJS] 한 진료기록의 예측 결과 목록 (최신순) =====
     async def list_by_record(self, record_id: int) -> Sequence[AIAnalysisResult]:
-        # TODO [SJS] select(AIAnalysisResult).where(record_id 같고).order_by(id 큰 것부터)
-        #            → 실행해서 scalars().all() 을 return
-        #            참고: medical_record_repository.py 의 list_by_patient 와 같은 모양
-        raise NotImplementedError("[SJS] 예측 결과 목록")
+        stmt = select(AIAnalysisResult).where(AIAnalysisResult.record_id == record_id).order_by(AIAnalysisResult.id.desc())
+        result = await self.db.execute(stmt)
+        return result.scalars().all()
 
     # ===== [SJS] 끝 =====
