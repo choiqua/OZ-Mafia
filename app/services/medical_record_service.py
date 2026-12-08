@@ -19,18 +19,28 @@ class MedicalRecordService:
     async def create(
         self, patient_id: int, chart_number: str, symptoms: str, xray_image: UploadFile, uploader_id: int
     ) -> MedicalRecord:
-        # TODO [BSH] 순서가 중요! (설계 문서 4.1)
-        # 1) await self.patient_service.get_or_404(patient_id)                  ← 환자 없으면 404
-        # 2) 차트 번호 중복이면 409 "이미 등록된 차트 번호입니다."          (self.repo.get_by_chart_number)
-        # 3) image_url = await save_xray_image(xray_image)                     ← 확장자 틀리면 알아서 400
-        # 4) DB 저장: self.repo.create_with_xray(patient_id, chart_number, symptoms, image_url, uploader_id)
-        #    단, 4번이 실패하면 3번에서 저장한 파일을 지워야 한다:
-        #        try:
-        #            return await self.repo.create_with_xray(...)
-        #        except Exception:
-        #            delete_media_file(image_url)
-        #            raise
-        raise NotImplementedError("[BSH] 진료기록 등록")
+        # 1) 환자 존재 확인 (없으면 404)
+        await self.patient_service.get_or_404(patient_id)
+
+        # 2) 차트 번호 중복 확인 (있으면 409)
+        existing = await self.repo.get_by_chart_number(chart_number)
+        if existing:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="이미 등록된 차트 번호입니다.",
+            )
+
+        # 3) 파일 저장 (확장자가 틀리면 save_xray_image 안에서 400)
+        image_url = await save_xray_image(xray_image)
+
+        # 4) DB 저장, 실패하면 저장한 파일 삭제
+        try:
+            return await self.repo.create_with_xray(
+                patient_id, chart_number, symptoms, image_url, uploader_id
+            )
+        except Exception:
+            delete_media_file(image_url)
+            raise
 
     # ===== [BSH] 끝 =====
 
