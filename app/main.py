@@ -11,7 +11,8 @@ from app.apis.admin import router as admin_router
 from app.apis.medical_records import router as medical_records_router
 from app.apis.patients import router as patients_router
 
-app = FastAPI()
+# displayRequestDuration: Swagger 에서 요청마다 걸린 시간(ms)을 보여 준다 → 비기능 요구사항 "3초 이내" 확인용
+app = FastAPI(swagger_ui_parameters={"displayRequestDuration": True})
 
 # API 라우터는 맨 아래 catch_all("/{path:path}")보다 먼저 등록해야 함
 app.include_router(practice_router)

@@ -56,6 +56,9 @@ uv run fastapi dev app/main.py --port 8005
 3. 내 API → Try it out → Execute. 아직 TODO면 `500`이 정상!
 
 > ⚠️ 8000번은 수업 서버라 꼭 `--port 8005`
+> 💡 **터미널은 두 개!** 하나는 서버 전용(켜 둔 채로 두기), 하나는 명령어용(`create_test_user`, `git` 등).
+> 서버가 돌고 있는 터미널에 명령어를 치면 실행되지 않아요. 서버를 `Ctrl + C` 로 끄면 Swagger에 `Failed to fetch` 가 떠요.
+> VS Code 터미널 오른쪽 위 **+** 버튼, 맥 터미널은 `Cmd + T` 로 새 탭
 
 ## 4. 올리기
 

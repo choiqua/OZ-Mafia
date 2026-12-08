@@ -61,8 +61,7 @@ async def get_patient(
     me: User = Depends(get_current_active_user),
     service: PatientService = Depends(get_patient_service),
 ):
-    # TODO [LYJ] service.get_detail(patient_id) 결과를 return
-    raise NotImplementedError("[LYJ] 환자 상세")
+    return await service.get_detail(patient_id)
 
 
 # ===== [LYJ] 끝 =====

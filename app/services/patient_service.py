@@ -45,8 +45,7 @@ class PatientService:
 
     # ===== [LYJ] 환자 상세 =====
     async def get_detail(self, patient_id: int) -> Patient:
-        # TODO [LYJ] 한 줄이면 끝! 위에 있는 self.get_or_404(...) 결과를 return
-      return await self.get_or_404(patient_id)
+        return await self.get_or_404(patient_id)
 
     # ===== [LYJ] 끝 =====
 
