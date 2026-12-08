@@ -94,8 +94,7 @@ async def predict_pneumonia(
     me: User = Depends(get_current_active_user),
     service: AIAnalysisService = Depends(get_ai_analysis_service),
 ):
-    # TODO [BSH] service.predict(record_id) 결과를 return
-    raise NotImplementedError("[BSH] 폐렴 예측 실행")
+    return await service.predict(record_id)
 
 
 # ===== [BSH] 끝 =====

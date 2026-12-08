@@ -69,12 +69,33 @@
 ### 3.1 폐렴 예측 실행 (REQ-PRED-001) · BSH
 `POST /api/v1/medical-records/{record_id}/predict`
 
-<!-- TODO [BSH] 6일차 설계서 4.1 처럼 채우기
-  - Path Parameters 표 (이름 | 타입 | 설명 | 예시)
-  - 처리 순서 (서비스 predict 의 1~5 순서를 한 줄씩, "같은 모델 결과가 있으면 그대로 돌려준다"가 꼭 들어가야 함)
-  - Response 200 예시 JSON (Swagger 에서 실제로 받은 값을 붙여도 OK)
-  - Errors: 코드와 언제인지
--->
+**Path Parameters**
+
+| 이름 | 타입 | 설명 | 예시 |
+|---|---|---|---|
+| record_id | int | 예측할 진료기록 번호 | `2` |
+
+**Response `200 OK`**
+```json
+{
+  "id": 1,
+  "record_id": 2,
+  "is_pneumonia": true,
+  "confidence": 93.5,
+  "heatmap_url": "...",
+  "ai_model": "...",
+  "created_at": "2026-12-08T07:50:00"
+}
+```
+
+처리 순서
+1. 진료기록이 있는지 확인 → 없으면 404
+2. 같은 진료기록 + 같은 모델의 결과가 이미 있으면 모델을 돌리지 않고 저장된 결과를 그대로 돌려준다 (그래서 항상 200)
+3. X-ray 이미지가 없으면 400
+4. 첫 번째 X-ray의 주소를 파일 경로로 바꾸고, 디스크에 파일이 없으면 404
+5. 모델로 예측 → confidence를 ×100(%)으로 바꿔 `ai_analysis_results`에 저장 → 결과 반환
+
+**Errors**: `400` X-ray 이미지가 없는 진료기록, `401`, `404` 진료기록 없음 또는 X-ray 파일 없음
 
 ### 3.2 예측 결과 목록 (REQ-PRED-002) · SJS
 `GET /api/v1/medical-records/{record_id}/analyses`
