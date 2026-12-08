@@ -69,22 +69,72 @@
 ### 3.1 폐렴 예측 실행 (REQ-PRED-001) · BSH
 `POST /api/v1/medical-records/{record_id}/predict`
 
-<!-- TODO [BSH] 6일차 설계서 4.1 처럼 채우기
-  - Path Parameters 표 (이름 | 타입 | 설명 | 예시)
-  - 처리 순서 (서비스 predict 의 1~5 순서를 한 줄씩, "같은 모델 결과가 있으면 그대로 돌려준다"가 꼭 들어가야 함)
-  - Response 200 예시 JSON (Swagger 에서 실제로 받은 값을 붙여도 OK)
-  - Errors: 코드와 언제인지
--->
+**Path Parameters**
+
+| 이름 | 타입 | 설명 | 예시 |
+|---|---|---|---|
+| record_id | int | 예측할 진료기록 번호 | `2` |
+
+**Response `200 OK`**
+```json
+{
+  "id": 1,
+  "record_id": 2,
+  "is_pneumonia": true,
+  "confidence": 93.5,
+  "heatmap_url": null,
+  "ai_model": "SimpleCNN-Pneumonia-v1",
+  "created_at": "2026-12-08T07:50:00"
+}
+```
+
+처리 순서
+1. 진료기록이 있는지 확인 → 없으면 404
+2. 같은 진료기록 + 같은 모델의 결과가 이미 있으면 모델을 돌리지 않고 저장된 결과를 그대로 돌려준다 (그래서 항상 200)
+3. X-ray 이미지가 없으면 400
+4. 첫 번째 X-ray의 주소를 파일 경로로 바꾸고, 디스크에 파일이 없으면 404
+5. 모델로 예측 → confidence를 ×100(%)으로 바꿔 `ai_analysis_results`에 저장 → 결과 반환
+
+**Errors**: `400` X-ray 이미지가 없는 진료기록, `401`, `403` 대기자, `404` 진료기록 없음 또는 X-ray 파일 없음
 
 ### 3.2 예측 결과 목록 (REQ-PRED-002) · SJS
 `GET /api/v1/medical-records/{record_id}/analyses`
 
-<!-- TODO [SJS] 6일차 설계서 4.2 (진료기록 목록) 처럼 채우기
-  - Path Parameters 표
-  - 정렬 순서
-  - Response 200 예시 JSON (배열, 결과가 없을 때 [] 도 한 줄로)
-  - Errors
--->
+#### Path Parameters
+| 이름 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| `record_id` | `int` | O | 조회할 진료기록 ID |
+
+#### 정렬 순서
+- 최신순 (`id` 내림차순, `ORDER BY id DESC`)
+
+#### Response 200 예시 JSON
+결과가 있을 때:
+```json
+[
+  {
+    "id": 1,
+    "record_id": 1,
+    "is_pneumonia": true,
+    "confidence": 77.09,
+    "heatmap_url": null,
+    "ai_model": "SimpleCNN-Pneumonia-v1",
+    "created_at": "2026-12-08T16:00:00"
+  }
+]
+```
+
+결과가 없을 때:
+```json
+[]
+```
+
+#### Errors
+| 상태 코드 | 설명 |
+|---|---|
+| 401 | 로그인이 필요하거나 유효하지 않은 토큰인 경우 |
+| 403 | 승인 대기 중인 사용자인 경우 |
+| 404 | 해당 record_id 의 진료기록이 존재하지 않는 경우 |
 
 ---
 
@@ -114,9 +164,16 @@ FN이 가장 위험한 이유: 폐렴 환자를 정상으로 보내면 치료가
 
 요구사항: 모든 API 3초 이내. Swagger의 `Request duration`으로 확인한다.
 
-| API | 첫 예측 | 같은 기록 재요청 (저장 결과) | 결과 목록 |
+| 측정 | 첫 예측 | 같은 기록 재요청 (저장 결과) | 결과 목록 |
 |---|---|---|---|
-| 측정값 | (통합 테스트 때 기록) | | |
+| 1회 | 62 ms | 8 ms | 8 ms |
+| 2회 | 26 ms | 8 ms | 7 ms |
+| 3회 | 26 ms | 6 ms | 6 ms |
+| 판정 | ✅ 3000 ms 미만 | ✅ | ✅ |
+
+- 측정: `day07` 통합본 (PR #36·#37·#38 머지 후), 서버를 켠 상태에서 1500×1200 X-ray 이미지로 진료기록을 새로 만들어 3회 반복, CPU
+- 재요청은 모델을 다시 돌리지 않아서 첫 예측보다 빠르다 (REQ-PRED-001의 저장 결과 재사용이 동작한다는 확인이기도 함)
+- 첫 1회가 조금 느린 것은 DB 연결 등 서버의 첫 요청 준비 시간이다
 
 - 모델을 서버 시작 때 한 번 올려 두므로 요청마다 파일을 읽는 시간이 없다.
 - 예측 계산은 별도 스레드(`run_in_threadpool`)에서 돌려서, 계산하는 동안에도 서버가 다른 요청을 받는다.

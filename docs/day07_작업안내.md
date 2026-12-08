@@ -10,10 +10,10 @@
 
 | 담당 | 브랜치 | 고칠 곳 (`TODO [이니셜]` 검색) | 할 일 | 상태 |
 |---|---|---|---|---|
-| 배성현 BSH | `day07-BSH` | `repositories/ai_analysis_repository.py`, `services/ai_analysis_service.py`, `apis/medical_records.py` | **예측 실행** `POST /medical-records/{record_id}/predict` + 설계서 3.1 명세 | ⬜ |
-| 서준식 SJS | `day07-SJS` | `repositories/ai_analysis_repository.py`, `services/ai_analysis_service.py`, `apis/medical_records.py` | **예측 결과 목록** `GET /medical-records/{record_id}/analyses` + 설계서 3.2 명세 | ⬜ |
+| 배성현 BSH | `day07-BSH` | `repositories/ai_analysis_repository.py`, `services/ai_analysis_service.py`, `apis/medical_records.py` | **예측 실행** `POST /medical-records/{record_id}/predict` + 설계서 3.1 명세 | ✅ PR #36 |
+| 서준식 SJS | `day07-SJS` | `repositories/ai_analysis_repository.py`, `services/ai_analysis_service.py`, `apis/medical_records.py` | **예측 결과 목록** `GET /medical-records/{record_id}/analyses` + 설계서 3.2 명세 | ✅ PR #37 |
 | 정재영 JJY | `day07` (뼈대 직접) | `worker/model.py`, `pyproject.toml`, 공통 뼈대 | 모델 파일 복사, 모델을 메모리에 올리고 예측하는 코드, torch 설치, 설계서 공통 부분 | ✅ |
-| 이예지 LYJ | `day07-LYJ` | `schemas/ai_analysis_results.py`, `docs/6일차_폐렴예측_API_설계.md` 5장 | 응답 스키마 `heatmap_url` 정리 (`""` → `null`) + 통합 후 응답 시간 측정 | ⬜ |
+| 이예지 LYJ | `day07-LYJ` | `schemas/ai_analysis_results.py`, `docs/6일차_폐렴예측_API_설계.md` 5장 | 응답 스키마 `heatmap_url` 정리 (`""` → `null`) + 통합 후 응답 시간 측정 | ✅ PR #38 (응답 시간 측정은 조장이 대신) |
 | 조연주 JYJ | 분배 제외 → JJY | `docs/6일차_폐렴예측_API_설계.md` | 모델 평가 기준(NFR-PRED-001) 정리 | 조장 대신 ✅ |
 
 > 다 끝나면 상태 칸만 ✅로 바꾸고 할 일 내용은 그대로 둬요 (나중에 "내 분량이 뭐였지?" 할 때 여기 보기)

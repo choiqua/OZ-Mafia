@@ -39,24 +39,39 @@ class AIAnalysisService:
 
     # ===== [BSH] 폐렴 예측 실행 (REQ-PRED-001) =====
     async def predict(self, record_id: int) -> AIAnalysisResult:
-        # TODO [BSH] 아래 순서 그대로
-        # 1) record = await self.get_record_or_404(record_id)          → 없으면 알아서 404
-        # 2) 같은 모델(pneumonia_model.name)로 만든 결과가 있으면 그대로 return  (모델을 다시 돌리지 않는다)
-        #       existing = await self.repo.get_by_record_and_model(record_id, pneumonia_model.name)
-        # 3) record.xray_images 가 비어 있으면 400 "X-ray 이미지가 없는 진료기록입니다."
-        # 4) image_path = xray_path_from_url(record.xray_images[0].image_url)
-        #    image_path.exists() 가 아니면 404 "X-ray 이미지 파일을 찾을 수 없습니다."
-        # 5) prediction = await self.run_prediction(image_path)
-        #    AIAnalysisResult(record_id=..., is_pneumonia=..., confidence=..., heatmap_url=NO_HEATMAP,
-        #                     ai_model=pneumonia_model.name) 를 만들어 self.repo.create(...) 결과를 return
-        raise NotImplementedError("[BSH] 폐렴 예측 실행")
+        # 1) 진료기록 찾기 (없으면 get_record_or_404가 알아서 404를 던짐)
+        record = await self.get_record_or_404(record_id)
+
+        # 2) 같은 모델로 만든 결과가 이미 있으면 모델 안 돌리고 그대로 반환
+        existing = await self.repo.get_by_record_and_model(record_id, pneumonia_model.name)
+        if existing:
+            return existing
+
+        # 3) X-ray 이미지가 하나도 없으면 400
+        if not record.xray_images:
+            raise HTTPException(status_code=400, detail="X-ray 이미지가 없는 진료기록입니다.")
+
+        # 4) 첫 번째 이미지의 주소 → 파일 경로, 디스크에 파일이 없으면 404
+        image_path = xray_path_from_url(record.xray_images[0].image_url)
+        if not image_path.exists():
+            raise HTTPException(status_code=404, detail="X-ray 이미지 파일을 찾을 수 없습니다.")
+
+        # 5) 예측 → 결과 객체 만들기 → 저장 → 반환
+        prediction = await self.run_prediction(image_path)
+        result = AIAnalysisResult(
+            record_id=record_id,
+            is_pneumonia=prediction["is_pneumonia"],
+            confidence=prediction["confidence"],
+            heatmap_url=NO_HEATMAP,
+            ai_model=pneumonia_model.name,
+        )
+        return await self.repo.create(result)
 
     # ===== [BSH] 끝 =====
 
     # ===== [SJS] 예측 결과 목록 (REQ-PRED-002) =====
     async def list_by_record(self, record_id: int) -> Sequence[AIAnalysisResult]:
-        # TODO [SJS] 1) await self.get_record_or_404(record_id)   → 없는 진료기록이면 404 (빈 목록 아님!)
-        #            2) self.repo.list_by_record(record_id) 결과를 return
-        raise NotImplementedError("[SJS] 예측 결과 목록")
+        await self.get_record_or_404(record_id)  # 없는 진료기록이면 404 (빈 목록 아님!)
+        return await self.repo.list_by_record(record_id)
 
     # ===== [SJS] 끝 =====
