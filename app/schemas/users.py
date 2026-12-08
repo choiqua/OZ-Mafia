@@ -1,6 +1,6 @@
 # ===== User API 요청·응답 모양 (Pydantic) =====
 # 모양(필드)은 전부 완성. 검증 규칙 두 개만 [BSH] 담당이 채운다.
-# 설계: docs/4일차_USER_API_설계.md
+# 설계: docs/5일차_USER_API_설계.md
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.core.enums import Department, Gender, UserRole
