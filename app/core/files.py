@@ -35,3 +35,9 @@ def delete_media_file(image_url: str) -> None:
         return
     path = XRAY_DIR / Path(image_url).name  # 파일 이름만 꺼내서 media 밖으로 나가는 경로를 막는다
     path.unlink(missing_ok=True)
+
+
+def xray_path_from_url(image_url: str) -> Path:
+    """[day07] DB의 주소(/media/xray-images/파일이름) → 서버 디스크의 실제 파일 경로.
+    파일 이름만 꺼내 쓰므로 주소에 ../ 가 섞여 있어도 xray-images 폴더 밖으로 나가지 않는다."""
+    return XRAY_DIR / Path(image_url).name

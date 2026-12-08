@@ -1,4 +1,5 @@
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -10,9 +11,19 @@ from app.apis.users import router as users_router
 from app.apis.admin import router as admin_router
 from app.apis.medical_records import router as medical_records_router
 from app.apis.patients import router as patients_router
+from worker.model import pneumonia_model
+
+
+# [day07] 서버가 켜질 때 폐렴 예측 모델을 한 번만 메모리에 올린다 (요청마다 읽으면 느려짐)
+# 모델 파일이 없거나 깨졌으면 여기서 에러가 나고 서버가 켜지지 않는다 → 문제를 바로 알 수 있다
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    pneumonia_model.load()
+    yield
+
 
 # displayRequestDuration: Swagger 에서 요청마다 걸린 시간(ms)을 보여 준다 → 비기능 요구사항 "3초 이내" 확인용
-app = FastAPI(swagger_ui_parameters={"displayRequestDuration": True})
+app = FastAPI(lifespan=lifespan, swagger_ui_parameters={"displayRequestDuration": True})
 
 # API 라우터는 맨 아래 catch_all("/{path:path}")보다 먼저 등록해야 함
 app.include_router(practice_router)

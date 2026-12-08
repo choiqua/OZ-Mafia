@@ -4,9 +4,16 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile, status
 
-from app.apis.deps import get_current_active_user, get_current_medical, get_medical_record_service
+from app.apis.deps import (
+    get_ai_analysis_service,
+    get_current_active_user,
+    get_current_medical,
+    get_medical_record_service,
+)
 from app.models.users import User
+from app.schemas.ai_analysis_results import AIAnalysisResponse
 from app.schemas.medical_records import MedicalRecordListItem, MedicalRecordResponse
+from app.services.ai_analysis_service import AIAnalysisService
 from app.services.medical_record_service import MedicalRecordService
 
 router = APIRouter(tags=["medical-records"])
@@ -69,3 +76,44 @@ async def get_medical_record(
 
 
 # ===== [LYJ] 끝 =====
+
+
+# ===== [day07] AI 폐렴 예측 =====
+# 권한: 의료인·개발진·연구진 모두 → 승인된 사용자면 OK (get_current_active_user)
+
+
+# ===== [BSH] 폐렴 예측 실행 (REQ-PRED-001) =====
+# 같은 모델로 예측한 결과가 이미 있으면 모델을 다시 돌리지 않고 저장된 결과를 준다 → 그래서 항상 200
+@router.post(
+    "/medical-records/{record_id}/predict",
+    response_model=AIAnalysisResponse,
+    summary="AI 폐렴 예측 실행",
+)
+async def predict_pneumonia(
+    record_id: int,
+    me: User = Depends(get_current_active_user),
+    service: AIAnalysisService = Depends(get_ai_analysis_service),
+):
+    # TODO [BSH] service.predict(record_id) 결과를 return
+    raise NotImplementedError("[BSH] 폐렴 예측 실행")
+
+
+# ===== [BSH] 끝 =====
+
+
+# ===== [SJS] 예측 결과 목록 (REQ-PRED-002) =====
+@router.get(
+    "/medical-records/{record_id}/analyses",
+    response_model=list[AIAnalysisResponse],
+    summary="AI 폐렴 예측 결과 목록",
+)
+async def get_record_analyses(
+    record_id: int,
+    me: User = Depends(get_current_active_user),
+    service: AIAnalysisService = Depends(get_ai_analysis_service),
+):
+    # TODO [SJS] service.list_by_record(record_id) 결과를 return
+    raise NotImplementedError("[SJS] 예측 결과 목록")
+
+
+# ===== [SJS] 끝 =====

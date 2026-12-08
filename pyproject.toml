@@ -10,8 +10,21 @@ dependencies = [
     "asyncmy>=0.2.11",
     "cryptography>=46.0.6",
     "fastapi[standard]>=0.135.3",
+    "pillow>=13.0.0",
     "pydantic-settings>=2.13.1",
     "pyjwt>=2.10.1",
     "sqlalchemy[asyncio]>=2.0.49",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
     "uuid6>=2025.0.1",
 ]
+
+# [day07] PyTorch 는 CPU 전용 버전만 받는다 (GPU 버전은 몇 GB라 설치가 너무 오래 걸림)
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true  # torch·torchvision 만 여기서 받고, 나머지 패키지는 원래 곳(PyPI)에서 받는다
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }

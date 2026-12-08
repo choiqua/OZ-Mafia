@@ -13,9 +13,11 @@ from app.core.db.databases import async_get_db
 from app.core.enums import Department, UserRole
 from app.core.security import ACCESS, decode_token
 from app.models.users import User
+from app.repositories.ai_analysis_repository import AIAnalysisRepository
 from app.repositories.medical_record_repository import MedicalRecordRepository
 from app.repositories.patient_repository import PatientRepository
 from app.repositories.user_repository import UserRepository
+from app.services.ai_analysis_service import AIAnalysisService
 from app.services.medical_record_service import MedicalRecordService
 from app.services.patient_service import PatientService
 from app.services.user_service import UserService
@@ -76,3 +78,8 @@ async def get_current_medical(me: User = Depends(get_current_active_user)) -> Us
     if me.role != UserRole.ADMIN and me.department != Department.MEDICAL:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="의료인만 등록할 수 있습니다.")
     return me
+
+
+# ===== [day07] AI 폐렴 예측용 (완성) =====
+async def get_ai_analysis_service(db: AsyncSession = Depends(async_get_db)) -> AIAnalysisService:
+    return AIAnalysisService(AIAnalysisRepository(db), MedicalRecordRepository(db))
