@@ -41,6 +41,14 @@ const utils = {
         });
     },
 
+    // [day08] 서버(DB)는 시간대 표시 없이 UTC 시간을 준다 (예: "2026-12-09T06:00:21")
+    // 그대로 new Date() 하면 브라우저가 한국 시간으로 착각해서 9시간 늦게 보이므로, UTC(Z)로 읽게 한 뒤 한국 시간으로 표시
+    formatDateTime(value) {
+        if (!value) return '';
+        const hasZone = /Z$|[+-]\d{2}:\d{2}$/.test(value);
+        return new Date(hasZone ? value : value + 'Z').toLocaleString('ko-KR');
+    },
+
     formatPhoneNumber(value) {
         if (!value) return value;
         const phoneNumber = value.replace(/[^\d]/g, '');

@@ -51,8 +51,9 @@ const apis = {
                 }
 
                 this.isRefreshing = true;
+                // [day08] 우리 API 주소는 /users/token/refresh (refresh token은 HttpOnly 쿠키로 자동 전송)
                 try {
-                    const refreshResponse = await fetch(`${API_BASE}/users/refresh`, {
+                    const refreshResponse = await fetch(`${API_BASE}/users/token/refresh`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' }
                     });
@@ -140,12 +141,11 @@ const apis = {
      * [REQ-USER-002] 가입된 이메일과 비밀번호로 로그인을 할 수 있다.
      */
     async login(email, password) {
-        const formData = new FormData();
-        formData.append('username', email);
-        formData.append('password', password);
+        // [day08] 우리 API는 JSON { email, password } 로 받는다 (OAuth2 폼 username/password 아님)
         return await this.request('/users/login', {
             method: 'POST',
-            body: formData
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
         }, true);
     },
 
@@ -154,7 +154,7 @@ const apis = {
      * [NFR-USER-001] 로그인 성공 시 Access Token(JSON Body)과 Refresh Token(HTTP-only Cookie)이 발급된다.
      */
     async refresh() {
-        return await fetch(`${API_BASE}/users/refresh`, {
+        return await fetch(`${API_BASE}/users/token/refresh`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' }
         });
@@ -321,11 +321,12 @@ const apis = {
      * 유저 권한 수정 (관리자 전용)
      * [REQ-USER-005] 관리자 권한을 가진 유저는 다른 유저의 권한을 수정할 수 있다.
      */
-    async adminUpdateUserRole(roleData) {
-        return await this.request('/admin/users/role', {
+    async adminUpdateUserRole(userId, role) {
+        // [day08] 우리 API: PATCH /admin/users/{user_id}/role, body { role }
+        return await this.request(`/admin/users/${userId}/role`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(roleData)
+            body: JSON.stringify({ role })
         });
     }
 };
