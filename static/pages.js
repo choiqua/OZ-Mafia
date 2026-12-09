@@ -62,7 +62,7 @@ const pages = {
                 <td>${p.id}</td>
                 <td>${p.name}</td>
                 <td>${p.age}</td>
-                <td>${p.gender === 'male' ? '남성' : '여성'}</td>
+                <td>${p.gender === 'M' ? '남성' : '여성'}</td>
                 <td>${utils.formatPhoneNumber(p.phone_number)}</td>
                 <td><button onclick="navigate('/patients/${p.id}')">상세보기</button></td>
             </tr>
@@ -88,7 +88,7 @@ const pages = {
         app.innerHTML = html;
         
         // 환자 정보 표시
-        document.getElementById('patient-name').innerText = `${patient.name} (${patient.gender === 'male' ? '남성' : '여성'})`;
+        document.getElementById('patient-name').innerText = `${patient.name} (${patient.gender === 'M' ? '남성' : '여성'})`;
         document.getElementById('patient-info').innerText = `나이: ${patient.age}세 | 연락처: ${utils.formatPhoneNumber(patient.phone_number)}`;
         
         // 수정 폼 초기값 설정
@@ -112,7 +112,7 @@ const pages = {
                 <td>${r.id}</td>
                 <td>${r.chart_number}</td>
                 <td>${r.symptoms}</td>
-                <td>${new Date(r.created_at).toLocaleString()}</td>
+                <td>${utils.formatDateTime(r.created_at)}</td>
                 <td><button onclick="navigate('/medical-records/${r.id}')">상세보기</button></td>
             </tr>
         `).join('');
@@ -153,7 +153,7 @@ const pages = {
         document.getElementById('record-id').innerText = record.id;
         document.getElementById('chart-number').innerText = record.chart_number;
         document.getElementById('symptoms-text').innerText = record.symptoms;
-        document.getElementById('created-at').innerText = new Date(record.created_at).toLocaleString();
+        document.getElementById('created-at').innerText = utils.formatDateTime(record.created_at);
         document.getElementById('xray-img').src = record.xray_image_url;
         
         document.getElementById('predict-btn').onclick = () => this.handlePredict(recordId);
@@ -176,7 +176,7 @@ const pages = {
                     <tbody>
                         ${analyses.map(a => `
                             <tr class="${a.is_pneumonia ? 'result-positive' : 'result-negative'}">
-                                <td>${new Date(a.created_at).toLocaleString()}</td>
+                                <td>${utils.formatDateTime(a.created_at)}</td>
                                 <td><strong>${a.is_pneumonia ? 'Positive' : 'Negative'}</strong></td>
                                 <td>${a.confidence}%</td>
                                 <td>${a.ai_model}</td>
@@ -197,7 +197,7 @@ const pages = {
         document.getElementById('me-email').innerText = state.user.email;
         document.getElementById('me-name-display').innerText = state.user.name;
         document.getElementById('me-department-display').innerText = state.user.department;
-        document.getElementById('me-gender-display').innerText = state.user.gender === 'male' ? '남성' : '여성';
+        document.getElementById('me-gender-display').innerText = state.user.gender === 'M' ? '남성' : '여성';
         document.getElementById('me-phone-display').innerText = utils.formatPhoneNumber(state.user.phone_number);
         document.getElementById('me-role-display').innerText = state.user.role;
 
@@ -226,7 +226,7 @@ const pages = {
         // 필드 값 복원
         const queryInput = document.getElementById('admin-search-query');
         const deptSelect = document.getElementById('admin-filter-dept');
-        if (queryInput && params.query) queryInput.value = params.query;
+        if (queryInput && params.search) queryInput.value = params.search;
         if (deptSelect && params.department) deptSelect.value = params.department;
 
         const listBody = document.getElementById('admin-users-list');
@@ -260,7 +260,7 @@ const pages = {
         const department = document.getElementById('admin-filter-dept').value;
         
         const params = new URLSearchParams();
-        if (query) params.set('query', query);
+        if (query) params.set('search', query);  // [day08] 우리 API 검색 파라미터 이름은 search
         if (department) params.set('department', department);
         
         const queryString = params.toString();
@@ -274,7 +274,7 @@ const pages = {
 
     async handleRoleUpdate(userId, newRole) {
         try {
-            await apis.adminUpdateUserRole({ user_id: userId, new_role: newRole });
+            await apis.adminUpdateUserRole(userId, newRole);
             utils.showAlert('권한이 변경되었습니다.', 'success');
             this.handleAdminSearch();
         } catch (err) {
@@ -314,7 +314,8 @@ const pages = {
             e.target.reset();
         } catch (err) {
             let msg = err.message;
-            if (err.status === 400) {
+            // [day08] 우리 API: 새 비밀번호 형식 오류 422, 기존 비밀번호 불일치 400 (서버 메시지 그대로 표시)
+            if (err.status === 422) {
                 msg = '비밀번호는 "대소문자, 특수문자, 숫자를 각 1개씩 포함한 8자리 이상이어야 합니다."';
             } else if (err.status === 500) {
                 msg = '잠시 후 다시시도해주세요.';
